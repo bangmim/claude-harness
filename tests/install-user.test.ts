@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, mkdirSync } from "node:fs";
-import { tmpdir } from "node:os";
+import os, { tmpdir } from "node:os";
 import path from "node:path";
 import { installUser, InstallReport } from "../src/install/user.js";
 import type { Manifest } from "../src/utils/manifest.js";
@@ -50,6 +50,20 @@ describe("installUser", () => {
     expect(readFileSync(path.join(tmpHome, ".claude/commands/blog.md"), "utf8")).toBe("BLOG CONTENT");
     expect(report.backupDir).toBeDefined();
     expect(existsSync(path.join(report.backupDir!, "blog.md"))).toBe(true);
+  });
+
+  it("expands ~/ target to the home directory, not a literal ./~ folder", async () => {
+    const homedirSpy = vi.spyOn(os, "homedir").mockReturnValue(tmpHome);
+    try {
+      const m: Manifest = {
+        user: [{ source: "templates/user/commands/blog.md", target: "~/.claude/commands/blog.md", mode: "whole" }],
+        project: []
+      };
+      const report = await installUser(m, { packageRoot: tmpPkg, force: false, dryRun: true });
+      expect(report.installed).toEqual([path.join(tmpHome, ".claude", "commands", "blog.md")]);
+    } finally {
+      homedirSpy.mockRestore();
+    }
   });
 
   it("dry-run reports but does not write", async () => {
