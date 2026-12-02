@@ -2,12 +2,14 @@ import path from "node:path";
 import os from "node:os";
 import { readdir, stat, mkdir, copyFile } from "node:fs/promises";
 import { fileExists, backupFile, timestampString } from "../utils/copy.js";
+import { expandPath } from "../utils/paths.js";
 export async function installUser(manifest, opts) {
     const report = { skipped: [], installed: [], overwritten: [] };
     const backupDir = path.join(os.homedir(), ".claude/.backup", timestampString());
     for (const entry of manifest.user) {
         const srcAbs = path.join(opts.packageRoot, entry.source);
-        const dstAbs = entry.target;
+        // manifest 의 "~/..." 는 셸이 아니라 여기서 홈 폴더로 바꿔야 한다(안 하면 cwd 아래 "~" 폴더가 생긴다).
+        const dstAbs = path.resolve(expandPath(entry.target));
         if (entry.recursive) {
             await installRecursive(srcAbs, dstAbs, opts, report, backupDir, entry);
         }
