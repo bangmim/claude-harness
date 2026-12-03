@@ -36,7 +36,7 @@
 ## 절대 규칙: /cnp 를 통해서만
 - Claude는 사용자가 `/cnp` 또는 `/cnp --mr`를 명시적으로 입력하기 전에는 절대로 `git commit`, `git push`를 실행하지 않는다. PR 병합(`gh pr merge`, `git merge` 후 push)은 하지 않는다 — 사용자가 GitHub 에서 직접 한다.
 - `/cnp`: 검증 → 커밋 → 작업 브랜치 push → PR 생성·리뷰. 머지 없음.
-- `/cnp --mr`: 위 절차 + 검사·리뷰 확인 → 병합 가능 여부 보고 → 사용자에게 확인 후 병합 요청. 사용자가 병합했다고 알리면 통합 브랜치 동기화 → 병합된 작업 브랜치·worktree 정리.
+- `/cnp --mr`: 위 절차 + 검사·리뷰 확인 → 병합 가능 여부 보고 → 사용자에게 확인 후 병합 요청. 그 뒤 PR 을 30초 간격으로 감시하다가 `MERGED` 가 되면 바로 통합 브랜치 동기화 → 병합된 작업 브랜치(로컬·원격)·worktree 정리 후 보고.
 - 세부 동작은 `.claude/skills/cnp/SKILL.md` 참조.
 <!-- ch:managed end -->
 
