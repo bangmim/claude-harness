@@ -30,13 +30,13 @@
 - 사용자가 작업을 지시하면:
   1. Agent tool로 subagent를 띄운다 (`isolation: "worktree"`).
   2. subagent는 자체 워크트리 안에서 확인한 통합 브랜치를 base로 작업 브랜치를 분기.
-  3. 작업이 끝나면 subagent 안에서 `/cnp` 또는 `/cnp --merge`.
-  4. 머지 완료 후 subagent 종료, 메인 세션은 통합 브랜치에 그대로 머문다.
+  3. 작업이 끝나면 subagent 안에서 `/cnp` 또는 `/cnp --mr`.
+  4. 사용자가 GitHub 에서 병합한 뒤 subagent 종료, 메인 세션은 통합 브랜치에 그대로 머문다.
 
 ## 절대 규칙: /cnp 를 통해서만
-- Claude는 사용자가 `/cnp` 또는 `/cnp --merge`를 명시적으로 입력하기 전에는 절대로 `git commit`, `git push`, `git merge`를 실행하지 않는다.
+- Claude는 사용자가 `/cnp` 또는 `/cnp --mr`를 명시적으로 입력하기 전에는 절대로 `git commit`, `git push`를 실행하지 않는다. PR 병합(`gh pr merge`, `git merge` 후 push)은 하지 않는다 — 사용자가 GitHub 에서 직접 한다.
 - `/cnp`: 검증 → 커밋 → 작업 브랜치 push → PR 생성·리뷰. 머지 없음.
-- `/cnp --merge`: 위 절차 + 검사·리뷰 확인 → PR 병합 → 통합 브랜치 동기화 → 병합된 작업 브랜치·worktree 정리.
+- `/cnp --mr`: 위 절차 + 검사·리뷰 확인 → 병합 가능 여부 보고 → 사용자에게 확인 후 병합 요청. 사용자가 병합했다고 알리면 통합 브랜치 동기화 → 병합된 작업 브랜치·worktree 정리.
 - 세부 동작은 `.claude/skills/cnp/SKILL.md` 참조.
 <!-- ch:managed end -->
 
@@ -47,6 +47,6 @@
 <!--
 ## 브랜치 모델 override
 - 이 프로젝트는 `main` 단일 브랜치. `develop` 없음.
-- CNP의 PR 대상은 `main`이며, `--merge`도 PR을 통해서만 병합한다.
+- CNP의 PR 대상은 `main`이며, 병합은 사용자가 GitHub PR 에서 직접 한다.
 -->
 <!-- ch:user end -->
